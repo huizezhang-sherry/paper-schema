@@ -1,28 +1,12 @@
 ---
 title: "Code availability is not enough: schemas for documenting and extending data analysis"
-runtitle: "Schemas for documenting and extending data analysis"
 format:
-  pdf:
-    # AOAS template: IMS class, bibliography style and partials in latex/
-    documentclass: imsart
-    classoption: [aoas]
-    number-sections: true
-    cite-method: natbib
-    natbiboptions: authoryear
-    biblio-style: spr-ims-nameyear
-    indent: true                 # no parskip: AOAS forbids \parskip
+  # JCGS: ASA template (quarto-journals/jasa extension in _extensions/)
+  jasa-pdf:
+    journal:
+      blinded: false
+    shift-heading-level-by: 0    # the extension shifts by -1, which would drop our level-1 headings
     fig-pos: tbp                 # top or bottom of a page, or a float page; never mid-page
-    template-partials:
-      - latex/partials/doc-class.tex
-      - latex/partials/title.tex
-      - latex/partials/before-body.tex
-      - latex/partials/fonts.latex
-      - latex/partials/tightlist.tex
-      - latex/partials/graphics.tex
-    format-resources:
-      - latex/imsart.cls
-      - latex/imsart.sty
-      - latex/spr-ims-nameyear.bst
     keep-tex: true
     code-overflow: wrap
     include-in-header:
@@ -30,8 +14,8 @@ format:
           \usepackage{fvextra}
           % plain code blocks: the framed grey background overflows the bottom margin by 2.5pt
           \renewenvironment{Shaded}{}{}
-          \DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true, breakanywhere=true, breakindent=1em, fontsize=\small}
-          \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}, breaklines=true, breakanywhere=true, breakindent=1em, fontsize=\small}
+          \DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true, breakanywhere=true, breakindent=1em, fontsize=\small, baselinestretch=1}
+          \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}, breaklines=true, breakanywhere=true, breakindent=1em, fontsize=\small, baselinestretch=1}
           \makeatletter
           \AtBeginDocument{%
             \captionsetup[codelisting]{skip=-0.8em}%
@@ -365,7 +349,7 @@ Of the 29 teams, the analyses of four teams (Teams 7, 12, 17, and 18) are too co
 #| echo: false
 #| label: fig-res-schema
 #| fig-width: 6
-#| fig-height: 8.5
+#| fig-height: 7
 #| fig.cap: "Comparison of the odds ratio of the effect of skin color on receiving red cards in football games from our schema-based reproduction (reproduced) vs. the effect size reported in @silberzahn2018 (reported). Teams are ordered by the absolute difference between the reproduced and reported odds ratio. The reproduction recovers the reported odds ratio closely for most teams; the largest deviations occur for Teams 1, 9, 15, 21, 23, and 27."
 res <- read_csv(here::here("sim-football/res.csv"), show_col_types = FALSE) |>
   mutate(team = fct_reorder(factor(team), diff))
@@ -474,23 +458,12 @@ The validate-and-repair loop has two limitations. First, it requires each candid
 
 We conclude with several directions for future work. Executing scripts through a background job queue would accommodate analyses too expensive for an interactive loop without changing the rest of the workflow. The implementation reported here is an R package, but nothing about the problem is specific to R, and a general-purpose tool such as a command-line utility would support analyses written in any language. Our implementation records the schema as a single YAML file, which gives the decisions an explicit structure that machines can read. An alternative is to record each decision in its own Markdown file to trade some of that structure for flexibility in how a decision is described. Separate files would further allow decisions to be linked over time, showing how an analysis developed rather than only where it arrived, and with attribution to individual researchers such a history could support a broader research-management system.
 
-```{=latex}
-\begin{acks}[Acknowledgments]
-The corresponding author is H. Sherry Zhang.
-```
+# Supplementary Material {.supplementary .unnumbered}
 
-All analyses were carried out in R [@R], using the `tines`, `tidyverse` [@wickham2019tidyverse], `VGAM` [@VGAM], `VGAMdata` [@VGAMdata], `lme4` [@lme4], `glmmTMB` [@glmmTMB-1; @glmmTMB-2], and `fixest` [@fixest] packages. The article was created using Quarto [@Allaire_Quarto_2026].
+**Appendix:** The pre-extracted methodology text, the extracted schema and the generated script for Team 5 of the many-analysts study, and the prompts that `tines` uses at each stage of the workflow.
 
-```{=latex}
-\end{acks}
+**Code and data:** The implementation of the schema is available on CRAN as the R package `tines`. The source code and data for reproducing the work reported in this paper are available at <https://github.com/huizezhang-sherry/paper-schema>.
 
-\begin{supplement}
-\stitle{Appendix}
-\sdescription{The pre-extracted methodology text, the extracted schema and the generated script for Team 5 of the many-analysts study, and the prompts that \texttt{tines} uses at each stage of the workflow.}
-\end{supplement}
+# Acknowledgments {.unnumbered}
 
-\begin{supplement}
-\stitle{Code and data}
-\sdescription{The implementation of the schema is available on CRAN as the R package \texttt{tines}. The source code and data for reproducing the work reported in this paper are available at \url{https://github.com/huizezhang-sherry/paper-schema}.}
-\end{supplement}
-```
+The corresponding author is H. Sherry Zhang. All analyses were carried out in R [@R], using the `tines`, `tidyverse` [@wickham2019tidyverse], `VGAM` [@VGAM], `VGAMdata` [@VGAMdata], `lme4` [@lme4], `glmmTMB` [@glmmTMB-1; @glmmTMB-2], and `fixest` [@fixest] packages. The article was created using Quarto [@Allaire_Quarto_2026].

@@ -4,7 +4,8 @@
 \PassOptionsToPackage{hyphens}{url}
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
 %
-\documentclass[aoas]{imsart}
+\documentclass[
+  12pt]{article}
 \usepackage{xcolor}
 \usepackage{amsmath,amssymb}
 \setcounter{secnumdepth}{5}
@@ -18,7 +19,7 @@
   \defaultfontfeatures{Scale=MatchLowercase}
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
-% default font package omitted per the AOAS checklist; imsart sets the fonts
+\usepackage{lmodern}
 \ifPDFTeX\else
   % xetex/luatex font selection
 \fi
@@ -28,6 +29,16 @@
   \usepackage[]{microtype}
   \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
 }{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
 % Make \paragraph and \subparagraph free-standing
 \makeatletter
 \ifx\paragraph\undefined\else
@@ -106,13 +117,17 @@
 \usepackage{graphicx}
 \makeatletter
 \newsavebox\pandoc@box
-\newcommand*\pandocbounded[1]{% scales image down to fit the line width
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
   \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
   \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
-  \ifdim\@tempb\p@<\p@\scalebox{\@tempb}{\usebox\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
   \else\usebox{\pandoc@box}%
   \fi%
 }
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
 \makeatother
 
 
@@ -122,20 +137,25 @@
 \setlength{\emergencystretch}{3em} % prevent overfull lines
 
 \providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}}
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
 
 
  
-\usepackage[authoryear]{natbib}
-\bibliographystyle{spr-ims-nameyear}
+\usepackage[]{natbib}
+\bibliographystyle{agsm}
 
 
+\addtolength{\oddsidemargin}{-.5in}%
+\addtolength{\evensidemargin}{-1in}%
+\addtolength{\textwidth}{1in}%
+\addtolength{\textheight}{1.7in}%
+\addtolength{\topmargin}{-1in}%
 \usepackage{fvextra}
 % plain code blocks: the framed grey background overflows the bottom margin by 2.5pt
 \renewenvironment{Shaded}{}{}
-\DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true, breakanywhere=true, breakindent=1em, fontsize=\small}
-\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}, breaklines=true, breakanywhere=true, breakindent=1em, fontsize=\small}
+\DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true, breakanywhere=true, breakindent=1em, fontsize=\small, baselinestretch=1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}, breaklines=true, breakanywhere=true, breakindent=1em, fontsize=\small, baselinestretch=1}
 \makeatletter
 \AtBeginDocument{%
   \captionsetup[codelisting]{skip=-0.8em}%
@@ -207,19 +227,28 @@ analysis decisions, Many-analysts study, Statistical workflow},
 
 
 \begin{document}
-\begin{frontmatter}
-\title{Code availability is not enough: schemas for documenting and
+
+
+\def\spacingset#1{\renewcommand{\baselinestretch}%
+{#1}\small\normalsize} \spacingset{1}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{\bf Code availability is not enough: schemas for documenting and
 extending data analysis}
-\runtitle{Schemas for documenting and extending data analysis}
+\author{
+H. Sherry Zhang\\
+Department of Statistics and Data Science, University of Texas at
+Austin\\
+and\\Roger D. Peng\\
+Department of Statistics and Data Science, University of Texas at
+Austin\\
+}
+\maketitle
 
-\begin{aug}
-\author[1]{\fnms{H.
-Sherry}~\snm{Zhang}\ead[label=e1]{hsherryzhang@utexas.edu}}
-\author[1]{\fnms{Roger D.}~\snm{Peng}}
-\address[1]{Department of Statistics and Data Science,\\ University of
-Texas at Austin\printead[presep={,\ }]{e1}}
-\end{aug}
-
+\bigskip
+\bigskip
 \begin{abstract}
 A data analysis involves a sequence of decisions, from data cleaning to
 model specification, each of which can affect the reported result.
@@ -247,14 +276,14 @@ our schema gives a self-contained account of an analysis and makes it
 extensible from a reader's perspective.
 \end{abstract}
 
-\begin{keyword}
-\kwd{Reproducibility}
-\kwd{Large Language Models (LLMs)}
-\kwd{Data analysis decisions}
-\kwd{Many-analysts study}
-\kwd{Statistical workflow}
-\end{keyword}
-\end{frontmatter}
+\noindent%
+{\it Keywords:} Reproducibility, Large Language Models (LLMs), Data
+analysis decisions, Many-analysts study, Statistical workflow
+\vfill
+
+\newpage
+\spacingset{1.9} % DON'T change the spacing!
+
 
 \section{Introduction}\label{sec-intro}
 
@@ -1274,27 +1303,34 @@ an analysis developed rather than only where it arrived, and with
 attribution to individual researchers such a history could support a
 broader research-management system.
 
-\begin{acks}[Acknowledgments]
-The corresponding author is H. Sherry Zhang.
+\phantomsection\label{supplementary-material}
+\bigskip
 
-All analyses were carried out in R \citep{R}, using the \texttt{tines},
-\texttt{tidyverse} \citep{wickham2019tidyverse}, \texttt{VGAM}
-\citep{VGAM}, \texttt{VGAMdata} \citep{VGAMdata}, \texttt{lme4}
-\citep{lme4}, \texttt{glmmTMB} \citep{glmmTMB-1, glmmTMB-2}, and
-\texttt{fixest} \citep{fixest} packages. The article was created using
-Quarto \citep{Allaire_Quarto_2026}.
+\begin{center}
 
-\end{acks}
+{\large\bf SUPPLEMENTARY MATERIAL}
 
-\begin{supplement}
-\stitle{Appendix}
-\sdescription{The pre-extracted methodology text, the extracted schema and the generated script for Team 5 of the many-analysts study, and the prompts that \texttt{tines} uses at each stage of the workflow.}
-\end{supplement}
+\end{center}
 
-\begin{supplement}
-\stitle{Code and data}
-\sdescription{The implementation of the schema is available on CRAN as the R package \texttt{tines}. The source code and data for reproducing the work reported in this paper are available at \url{https://github.com/huizezhang-sherry/paper-schema}.}
-\end{supplement}
+\textbf{Appendix:} The pre-extracted methodology text, the extracted
+schema and the generated script for Team 5 of the many-analysts study,
+and the prompts that \texttt{tines} uses at each stage of the workflow.
+
+\textbf{Code and data:} The implementation of the schema is available on
+CRAN as the R package \texttt{tines}. The source code and data for
+reproducing the work reported in this paper are available at
+\url{https://github.com/huizezhang-sherry/paper-schema}.
+
+\section*{Acknowledgments}\label{acknowledgments}
+\addcontentsline{toc}{section}{Acknowledgments}
+
+The corresponding author is H. Sherry Zhang. All analyses were carried
+out in R \citep{R}, using the \texttt{tines}, \texttt{tidyverse}
+\citep{wickham2019tidyverse}, \texttt{VGAM} \citep{VGAM},
+\texttt{VGAMdata} \citep{VGAMdata}, \texttt{lme4} \citep{lme4},
+\texttt{glmmTMB} \citep{glmmTMB-1, glmmTMB-2}, and \texttt{fixest}
+\citep{fixest} packages. The article was created using Quarto
+\citep{Allaire_Quarto_2026}.
 
 
 \bibliography{bibliography.bib}
